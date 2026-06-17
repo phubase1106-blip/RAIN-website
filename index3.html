@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บันทึกชีวิต ✿</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Noto+Serif+Thai:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#FAF8F5;--surface:#FFFFFF;--surface2:#F5F2EE;--border:#E8E2D9;
+    --text:#2D2926;--text-soft:#8A7F75;
+    --accent:#C4956A;--accent-light:#F0E6D8;
+    --green:#7BAE87;--green-light:#E8F2EA;
+    --red:#D97B6C;--red-light:#FAEBE8;
+    --blue:#7B9BB5;--blue-light:#E8EFF5;
+    --purple:#A08BB5;--purple-light:#EDE8F5;
+    --orange:#E8954A;--orange-light:#FEF0E0;
+    --radius:16px;--radius-sm:10px;
+    --shadow:0 2px 16px rgba(0,0,0,0.06);--shadow-hover:0 6px 24px rgba(0,0,0,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+  .sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:28px 16px;display:flex;flex-direction:column;gap:3px;position:fixed;height:100vh;overflow-y:auto;}
+  .sidebar-logo{font-family:'Noto Serif Thai',serif;font-size:18px;font-weight:600;color:var(--accent);padding:0 12px 20px;border-bottom:1px solid var(--border);margin-bottom:10px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13.5px;color:var(--text-soft);transition:all 0.2s;font-weight:400;border:none;background:none;width:100%;text-align:left;}
+  .nav-item:hover{background:var(--surface2);color:var(--text);}
+  .nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:500;}
+  .nav-item .icon{font-size:17px;}
+
+  .main{margin-left:220px;flex:1;padding:36px 40px;max-width:1120px;}
+  .page{display:none;}.page.active{display:block;}
+  .page-header{margin-bottom:24px;}
+  .page-title{font-family:'Noto Serif Thai',serif;font-size:24px;font-weight:600;}
+  .page-subtitle{font-size:13px;color:var(--text-soft);margin-top:3px;}
+
+  .card{background:var(--surface);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border);}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+
+  .form-group{margin-bottom:14px;}
+  .form-label{font-size:12.5px;font-weight:500;color:var(--text-soft);margin-bottom:5px;display:block;}
+  .form-input,.form-select,.form-textarea{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Sarabun',sans-serif;font-size:13.5px;color:var(--text);background:var(--bg);transition:border-color 0.2s;outline:none;}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);background:var(--surface);}
+  .form-textarea{resize:vertical;min-height:70px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .btn{padding:9px 18px;border-radius:var(--radius-sm);font-family:'Sarabun',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;}
+  .btn-primary{background:var(--accent);color:white;}
+  .btn-primary:hover{background:#b8845a;transform:translateY(-1px);}
+  .btn-danger{background:var(--red-light);color:var(--red);border:none;}
+  .btn-danger:hover{background:#f5d5d0;}
+
+  .period-tabs{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap;}
+  .period-tab{padding:6px 14px;border-radius:20px;font-size:12.5px;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-soft);transition:all 0.2s;}
+  .period-tab.active{background:var(--accent);color:white;border-color:var(--accent);}
+
+  /* FINANCE */
+  .stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+  .stat-card{background:var(--surface);border-radius:var(--radius);padding:18px;border:1px solid var(--border);}
+  .stat-label{font-size:11px;color:var(--text-soft);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;}
+  .stat-value{font-size:22px;font-weight:600;font-family:'Noto Serif Thai',serif;}
+  .stat-value.income{color:var(--green);}.stat-value.expense{color:var(--red);}.stat-value.balance{color:var(--accent);}
+  .charts-row{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:20px;}
+  .transaction-list{list-style:none;}
+  .transaction-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;}
+  .transaction-item:last-child{border-bottom:none;}
+  .tx-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+  .tx-icon.income{background:var(--green-light);}.tx-icon.expense{background:var(--red-light);}
+  .tx-info{flex:1;}.tx-name{font-size:13.5px;font-weight:500;}.tx-cat{font-size:11.5px;color:var(--text-soft);}
+  .tx-amount{font-size:14px;font-weight:600;}.tx-amount.income{color:var(--green);}.tx-amount.expense{color:var(--red);}
+  .tx-del{background:none;border:none;cursor:pointer;color:var(--text-soft);font-size:16px;padding:3px 6px;border-radius:6px;}
+  .tx-del:hover{background:var(--red-light);color:var(--red);}
+
+  /* CALENDAR */
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:14px;}
+  .cal-header{text-align:center;font-size:11px;font-weight:600;color:var(--text-soft);padding:7px 0;}
+  .cal-day{min-height:76px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:7px;cursor:pointer;transition:all 0.2s;}
+  .cal-day:hover{border-color:var(--accent);background:var(--accent-light);}
+  .cal-day.today{border-color:var(--accent);background:var(--accent-light);}
+  .cal-day.other-month{opacity:0.35;}
+  .cal-day-num{font-size:12px;font-weight:500;color:var(--text-soft);margin-bottom:3px;}
+  .cal-day.today .cal-day-num{color:var(--accent);font-weight:700;}
+  .cal-event{font-size:9.5px;background:var(--accent);color:white;border-radius:3px;padding:2px 4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cal-event.blue{background:var(--blue);}.cal-event.green{background:var(--green);}.cal-event.purple{background:var(--purple);}
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;}
+  .cal-month{font-family:'Noto Serif Thai',serif;font-size:17px;font-weight:600;}
+  .cal-btn{background:none;border:1.5px solid var(--border);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:15px;transition:all 0.2s;}
+  .cal-btn:hover{background:var(--accent-light);border-color:var(--accent);}
+
+  /* TODO */
+  .todo-item{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--surface);border-radius:var(--radius-sm);border:1.5px solid var(--border);margin-bottom:9px;transition:all 0.2s;}
+  .todo-item:hover{border-color:var(--accent);}
+  .todo-item.done{opacity:0.5;}
+  .todo-check{width:19px;height:19px;border:2px solid var(--border);border-radius:5px;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;background:var(--bg);}
+  .todo-check.checked{background:var(--accent);border-color:var(--accent);color:white;font-size:10px;}
+  .todo-info{flex:1;}.todo-title{font-size:13.5px;font-weight:500;}
+  .todo-item.done .todo-title{text-decoration:line-through;}
+  .todo-meta{font-size:11.5px;color:var(--text-soft);margin-top:2px;}
+  .deadline-badge{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:500;}
+  .deadline-badge.urgent{background:var(--red-light);color:var(--red);}
+  .deadline-badge.soon{background:#FFF3E0;color:#E65100;}
+  .deadline-badge.ok{background:var(--green-light);color:var(--green);}
+
+  /* MEMORIES */
+  .memories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:8px;}
+  .memory-card{border-radius:var(--radius);overflow:hidden;border:1.5px solid var(--border);cursor:pointer;transition:all 0.2s;background:var(--surface);}
+  .memory-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--accent);}
+  .memory-img{width:100%;height:150px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--border);overflow:hidden;}
+  .memory-img img{width:100%;height:100%;object-fit:cover;}
+  .memory-info{padding:10px 12px;}.memory-date{font-size:10.5px;color:var(--text-soft);}.memory-caption{font-size:12.5px;font-weight:500;margin-top:2px;}
+
+  .upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;cursor:pointer;transition:all 0.2s;color:var(--text-soft);}
+  .upload-zone:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .upload-zone .upload-icon{font-size:30px;margin-bottom:6px;}
+
+  /* EXERCISE */
+  .ex-stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+  .ex-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;}
+  .ex-item:last-child{border-bottom:none;}
+  .ex-icon{width:34px;height:34px;border-radius:9px;background:var(--orange-light);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .ex-info{flex:1;}.ex-name{font-size:13.5px;font-weight:500;}.ex-meta{font-size:11.5px;color:var(--text-soft);}
+  .ex-cal{font-size:14px;font-weight:600;color:var(--orange);}
+
+  /* FOOD */
+  .food-gallery-card{border-radius:var(--radius);overflow:hidden;border:1.5px solid var(--border);background:var(--surface);transition:all 0.2s;cursor:pointer;}
+  .food-gallery-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--accent);}
+  .food-gallery-img{width:100%;height:130px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;}
+  .food-gallery-img img{width:100%;height:100%;object-fit:cover;}
+  .food-gallery-info{padding:9px 11px;}
+  .food-gallery-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .food-gallery-meta{font-size:11px;color:var(--text-soft);margin-top:2px;}
+  .meal-badge{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:500;}
+  .meal-badge.breakfast{background:#FFF8E1;color:#F57F17;}
+  .meal-badge.lunch{background:var(--green-light);color:var(--green);}
+  .meal-badge.dinner{background:var(--blue-light);color:var(--blue);}
+  .meal-badge.snack{background:var(--purple-light);color:var(--purple);}
+  .meal-badge.drink{background:#E3F2FD;color:#1565C0;}
+
+  .section-title{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text);}
+  .empty-state{text-align:center;padding:36px;color:var(--text-soft);}
+  .empty-state .empty-icon{font-size:36px;margin-bottom:10px;}
+  .empty-state p{font-size:13px;}
+  canvas{max-height:210px!important;}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s;backdrop-filter:blur(4px);}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">✿ บันทึกชีวิต</div>
+  <button class="nav-item active" onclick="showPage('finance',this)"><span class="icon">💰</span> รายรับรายจ่าย</button>
+  <button class="nav-item" onclick="showPage('calendar',this)"><span class="icon">📅</span> ตารางงาน</button>
+  <button class="nav-item" onclick="showPage('todo',this)"><span class="icon">✅</span> สิ่งที่ต้องทำ</button>
+  <button class="nav-item" onclick="showPage('exercise',this)"><span class="icon">🏋️</span> การออกกำลังกาย</button>
+  <button class="nav-item" onclick="showPage('food',this)"><span class="icon">🍜</span> อาหารที่กิน</button>
+  <button class="nav-item" onclick="showPage('memories',this)"><span class="icon">📸</span> ความทรงจำ</button>
+</nav>
+
+<main class="main">
+
+<!-- ===== FINANCE ===== -->
+<div id="page-finance" class="page active">
+  <div class="page-header">
+    <div class="page-title">รายรับรายจ่าย 💰</div>
+    <div class="page-subtitle">ติดตามการเคลื่อนไหวทางการเงิน</div>
+  </div>
+  <div class="stat-cards">
+    <div class="stat-card"><div class="stat-label">รายรับ</div><div class="stat-value income" id="stat-income">฿0</div></div>
+    <div class="stat-card"><div class="stat-label">รายจ่าย</div><div class="stat-value expense" id="stat-expense">฿0</div></div>
+    <div class="stat-card"><div class="stat-label">คงเหลือ</div><div class="stat-value balance" id="stat-balance">฿0</div></div>
+  </div>
+  <div class="period-tabs">
+    <div class="period-tab active" onclick="setFinancePeriod('day',this)">วันนี้</div>
+    <div class="period-tab" onclick="setFinancePeriod('week',this)">สัปดาห์นี้</div>
+    <div class="period-tab" onclick="setFinancePeriod('month',this)">เดือนนี้</div>
+    <div class="period-tab" onclick="setFinancePeriod('year',this)">ปีนี้</div>
+  </div>
+  <div class="charts-row">
+    <div class="card"><div class="section-title">ภาพรวมรายรับ-รายจ่าย</div><canvas id="barChart"></canvas></div>
+    <div class="card"><div class="section-title">สัดส่วนรายจ่าย</div><canvas id="pieChart"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">บันทึกรายการ</div>
+      <div class="form-group"><label class="form-label">ประเภท</label>
+        <select class="form-select" id="tx-type"><option value="income">💚 รายรับ</option><option value="expense">❤️ รายจ่าย</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">รายการ</label><input class="form-input" id="tx-name" placeholder="เช่น เงินเดือน, ค่าอาหาร..."/></div>
+      <div class="form-group"><label class="form-label">หมวดหมู่</label>
+        <select class="form-select" id="tx-cat">
+          <option value="เงินเดือน">💼 เงินเดือน</option><option value="รายได้อื่น">💡 รายได้อื่น</option>
+          <option value="อาหาร">🍜 อาหาร</option><option value="เดินทาง">🚗 เดินทาง</option>
+          <option value="ช้อปปิ้ง">🛍 ช้อปปิ้ง</option><option value="สุขภาพ">💊 สุขภาพ</option>
+          <option value="ความบันเทิง">🎮 ความบันเทิง</option><option value="อื่นๆ">📦 อื่นๆ</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">จำนวนเงิน (บาท)</label><input class="form-input" id="tx-amount" type="number" placeholder="0.00"/></div>
+      <div class="form-group"><label class="form-label">วันที่</label><input class="form-input" id="tx-date" type="date"/></div>
+      <button class="btn btn-primary" style="width:100%" onclick="addTransaction()">+ บันทึกรายการ</button>
+    </div>
+    <div class="card">
+      <div class="section-title">รายการล่าสุด</div>
+      <ul class="transaction-list" id="tx-list"><div class="empty-state"><div class="empty-icon">💸</div><p>ยังไม่มีรายการ</p></div></ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CALENDAR ===== -->
+<div id="page-calendar" class="page">
+  <div class="page-header">
+    <div class="page-title">ตารางงาน 📅</div>
+    <div class="page-subtitle">จัดการภารกิจและนัดหมาย</div>
+  </div>
+  <div class="grid-2" style="align-items:start">
+    <div class="card">
+      <div class="cal-nav" style="margin-bottom:14px">
+        <button class="cal-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-month" id="cal-month-label"></div>
+        <button class="cal-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="calendar-grid" id="cal-headers"></div>
+      <div class="calendar-grid" id="cal-grid"></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-title">เพิ่มภารกิจ</div>
+        <div class="form-group"><label class="form-label">ชื่อภารกิจ</label><input class="form-input" id="ev-title" placeholder="เช่น ประชุมทีม, นัดหมอ..."/></div>
+        <div class="form-group"><label class="form-label">วันที่</label><input class="form-input" id="ev-date" type="date"/></div>
+        <div class="form-group">
+          <label class="form-label">เวลาเริ่ม – สิ้นสุด</label>
+          <div class="form-row">
+            <input class="form-input" id="ev-time-start" type="time" placeholder="เริ่ม"/>
+            <input class="form-input" id="ev-time-end" type="time" placeholder="สิ้นสุด"/>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">สี</label>
+          <select class="form-select" id="ev-color">
+            <option value="">🟠 ส้ม</option><option value="blue">🔵 น้ำเงิน</option>
+            <option value="green">🟢 เขียว</option><option value="purple">🟣 ม่วง</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="addEvent()">+ เพิ่มในปฏิทิน</button>
+      </div>
+      <div class="card">
+        <div class="section-title">ภารกิจวันนี้</div>
+        <div id="today-events"><div class="empty-state" style="padding:18px"><div class="empty-icon">🌸</div><p>ไม่มีภารกิจวันนี้</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TODO ===== -->
+<div id="page-todo" class="page">
+  <div class="page-header">
+    <div class="page-title">สิ่งที่ต้องทำ ✅</div>
+    <div class="page-subtitle">จัดลำดับภารกิจตาม deadline</div>
+  </div>
+  <div class="grid-2" style="align-items:start">
+    <div class="card">
+      <div class="section-title">เพิ่มภารกิจ</div>
+      <div class="form-group"><label class="form-label">ชื่อภารกิจ</label><input class="form-input" id="todo-title" placeholder="สิ่งที่ต้องทำ..."/></div>
+      <div class="form-group"><label class="form-label">รายละเอียด</label><textarea class="form-textarea" id="todo-note" placeholder="รายละเอียด..." style="min-height:55px"></textarea></div>
+      <div class="form-group"><label class="form-label">ความสำคัญ</label>
+        <select class="form-select" id="todo-priority"><option value="high">🔴 สูง</option><option value="medium" selected>🟡 ปานกลาง</option><option value="low">🟢 ต่ำ</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Deadline</label><input class="form-input" id="todo-deadline" type="date"/></div>
+      <button class="btn btn-primary" style="width:100%" onclick="addTodo()">+ เพิ่มภารกิจ</button>
+    </div>
+    <div>
+      <div style="display:flex;gap:7px;margin-bottom:12px">
+        <button class="period-tab active" onclick="filterTodos('all',this)">ทั้งหมด</button>
+        <button class="period-tab" onclick="filterTodos('pending',this)">รอดำเนินการ</button>
+        <button class="period-tab" onclick="filterTodos('done',this)">เสร็จแล้ว</button>
+      </div>
+      <div id="todo-list"><div class="empty-state"><div class="empty-icon">🌿</div><p>ยังไม่มีภารกิจ</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXERCISE ===== -->
+<div id="page-exercise" class="page">
+  <div class="page-header">
+    <div class="page-title">การออกกำลังกาย 🏋️</div>
+    <div class="page-subtitle">ติดตามกิจกรรมและแคลอรี่ที่เผาผลาญ</div>
+  </div>
+  <div class="ex-stat-cards">
+    <div class="stat-card"><div class="stat-label">แคลอรี่เผาผลาญ</div><div class="stat-value" style="color:var(--orange)" id="ex-stat-cal">0 kcal</div></div>
+    <div class="stat-card"><div class="stat-label">เวลาออกกำลังกาย</div><div class="stat-value" style="color:var(--blue)" id="ex-stat-time">0 นาที</div></div>
+    <div class="stat-card"><div class="stat-label">จำนวนครั้ง</div><div class="stat-value" style="color:var(--green)" id="ex-stat-count">0 ครั้ง</div></div>
+  </div>
+  <div class="period-tabs">
+    <div class="period-tab active" onclick="setExPeriod('day',this)">วันนี้</div>
+    <div class="period-tab" onclick="setExPeriod('week',this)">สัปดาห์นี้</div>
+    <div class="period-tab" onclick="setExPeriod('month',this)">เดือนนี้</div>
+    <div class="period-tab" onclick="setExPeriod('year',this)">ปีนี้</div>
+  </div>
+  <div class="charts-row" style="margin-bottom:20px">
+    <div class="card"><div class="section-title">แคลอรี่ &amp; เวลาออกกำลังกาย</div><canvas id="exBarChart"></canvas></div>
+    <div class="card"><div class="section-title">สัดส่วนกิจกรรม (แคลอรี่)</div><canvas id="exPieChart"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">บันทึกการออกกำลังกาย</div>
+      <div class="form-group"><label class="form-label">กิจกรรม</label>
+        <select class="form-select" id="ex-type">
+          <optgroup label="🏃 คาร์ดิโอ">
+            <option value="วิ่ง">🏃 วิ่ง</option>
+            <option value="เดิน">🚶 เดิน</option>
+            <option value="ว่ายน้ำ">🏊 ว่ายน้ำ</option>
+            <option value="ปั่นจักรยาน">🚴 ปั่นจักรยาน</option>
+          </optgroup>
+          <optgroup label="🏋️ ฟิตเนส">
+            <option value="ยิม/เวทเทรนนิ่ง">🏋️ ยิม/เวทเทรนนิ่ง</option>
+            <option value="โยคะ">🧘 โยคะ</option>
+            <option value="เต้น">💃 เต้น</option>
+            <option value="ครอสฟิต">🔥 ครอสฟิต</option>
+          </optgroup>
+          <optgroup label="🏸 กีฬาแร็กเกต">
+            <option value="แบดมินตัน">🏸 แบดมินตัน</option>
+            <option value="เทนนิส">🎾 เทนนิส</option>
+            <option value="พิกเคิลบอล">🏓 พิกเคิลบอล</option>
+            <option value="สควอช">🟡 สควอช</option>
+          </optgroup>
+          <optgroup label="⚽ กีฬาทีม">
+            <option value="ฟุตบอล">⚽ ฟุตบอล</option>
+            <option value="บาสเกตบอล">🏀 บาสเกตบอล</option>
+            <option value="วอลเลย์บอล">🏐 วอลเลย์บอล</option>
+            <option value="ฟุตซอล">🥅 ฟุตซอล</option>
+          </optgroup>
+          <optgroup label="🥊 กีฬาต่อสู้">
+            <option value="มวย/มวยไทย">🥊 มวย/มวยไทย</option>
+            <option value="ยูโด/ยิวยิตสู">🥋 ยูโด/ยิวยิตสู</option>
+          </optgroup>
+          <optgroup label="🌊 กีฬากลางแจ้ง">
+            <option value="กอล์ฟ">⛳ กอล์ฟ</option>
+            <option value="สเก็ตบอร์ด">🛹 สเก็ตบอร์ด</option>
+            <option value="ไต่เขา">🧗 ไต่เขา</option>
+          </optgroup>
+          <option value="อื่นๆ">✨ อื่นๆ</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">ชื่อกิจกรรม (เพิ่มเติม)</label><input class="form-input" id="ex-name" placeholder="เช่น วิ่ง 5K, ว่ายน้ำ 20 รอบ..."/></div>
+      <div class="form-group">
+        <label class="form-label">เวลาเริ่ม – สิ้นสุด</label>
+        <div class="form-row">
+          <input class="form-input" id="ex-time-start" type="time"/>
+          <input class="form-input" id="ex-time-end" type="time"/>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">แคลอรี่เผาผลาญ (kcal)</label><input class="form-input" id="ex-cal" type="number" placeholder="0"/></div>
+      <div class="form-group"><label class="form-label">วันที่</label><input class="form-input" id="ex-date" type="date"/></div>
+      <div class="form-group"><label class="form-label">หมายเหตุ</label><textarea class="form-textarea" id="ex-note" placeholder="ความรู้สึก, ระยะทาง..." style="min-height:55px"></textarea></div>
+      <button class="btn btn-primary" style="width:100%" onclick="addExercise()">+ บันทึกการออกกำลังกาย</button>
+    </div>
+    <div class="card">
+      <div class="section-title">ประวัติล่าสุด</div>
+      <div id="ex-list"><div class="empty-state"><div class="empty-icon">💪</div><p>ยังไม่มีบันทึก<br>เริ่มออกกำลังกายกันเลย!</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOD ===== -->
+<div id="page-food" class="page">
+  <div class="page-header">
+    <div class="page-title">อาหารที่กิน 🍜</div>
+    <div class="page-subtitle">บันทึกมื้ออาหาร ขนม และเครื่องดื่ม</div>
+  </div>
+  <div class="ex-stat-cards">
+    <div class="stat-card"><div class="stat-label">มื้ออาหารวันนี้</div><div class="stat-value" style="color:var(--accent)" id="food-stat-today">0 มื้อ</div></div>
+    <div class="stat-card"><div class="stat-label">ทั้งหมดที่บันทึก</div><div class="stat-value" style="color:var(--green)" id="food-stat-count">0 มื้อ</div></div>
+    <div class="stat-card"><div class="stat-label">มื้อล่าสุด</div><div class="stat-value" style="color:var(--blue);font-size:15px" id="food-stat-last">-</div></div>
+  </div>
+  <div class="period-tabs">
+    <div class="period-tab active" onclick="setFoodFilter('all',this)">ทั้งหมด</div>
+    <div class="period-tab" onclick="setFoodFilter('breakfast',this)">🌅 เช้า</div>
+    <div class="period-tab" onclick="setFoodFilter('lunch',this)">☀️ กลางวัน</div>
+    <div class="period-tab" onclick="setFoodFilter('dinner',this)">🌙 เย็น</div>
+    <div class="period-tab" onclick="setFoodFilter('snack',this)">🍪 ขนม</div>
+    <div class="period-tab" onclick="setFoodFilter('drink',this)">🧋 เครื่องดื่ม</div>
+  </div>
+  <div class="grid-2" style="align-items:start">
+    <div class="card">
+      <div class="section-title">บันทึกมื้ออาหาร</div>
+      <div class="form-group"><label class="form-label">มื้อ</label>
+        <select class="form-select" id="food-meal">
+          <option value="breakfast">🌅 มื้อเช้า</option><option value="lunch">☀️ มื้อกลางวัน</option>
+          <option value="dinner">🌙 มื้อเย็น</option><option value="snack">🍪 ขนม</option>
+          <option value="drink">🧋 น้ำหวาน/เครื่องดื่ม</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">เมนู</label><input class="form-input" id="food-name" placeholder="เช่น ข้าวผัด, ชานมไข่มุก..."/></div>
+      <div class="form-group"><label class="form-label">หมายเหตุ</label><input class="form-input" id="food-note" placeholder="ร้านค้า, รสชาติ, ความรู้สึก..."/></div>
+      <div class="form-group"><label class="form-label">วันที่</label><input class="form-input" id="food-date" type="date"/></div>
+      <div class="form-group">
+        <label class="form-label">รูปภาพ</label>
+        <div class="upload-zone" style="padding:20px" onclick="document.getElementById('food-file').click()">
+          <div style="font-size:28px;margin-bottom:6px">📷</div>
+          <p style="font-size:12px">คลิกหรือลากรูปมาวางที่นี่</p>
+          <input type="file" id="food-file" accept="image/*" style="display:none" onchange="handleFoodImg(event)"/>
+        </div>
+        <div id="food-preview" style="margin-top:8px;display:none">
+          <img id="food-preview-img" style="width:100%;border-radius:var(--radius-sm);max-height:140px;object-fit:cover"/>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addFood()">+ บันทึกมื้ออาหาร</button>
+    </div>
+    <div>
+      <div class="section-title" style="margin-bottom:12px">แกลเลอรี่อาหาร</div>
+      <div id="food-gallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">
+        <div class="empty-state" style="grid-column:1/-1;padding:40px"><div class="empty-icon">🍽</div><p>ยังไม่มีบันทึก<br>เริ่มบันทึกมื้อแรกได้เลย!</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEMORIES ===== -->
+<div id="page-memories" class="page">
+  <div class="page-header">
+    <div class="page-title">ความทรงจำ 📸</div>
+    <div class="page-subtitle">บันทึกช่วงเวลาดีๆ ในชีวิต</div>
+  </div>
+  <div class="grid-2" style="align-items:start;margin-bottom:20px">
+    <div class="card">
+      <div class="section-title">เพิ่มความทรงจำ</div>
+      <div class="upload-zone" id="mem-upload-zone" onclick="document.getElementById('mem-file').click()">
+        <div class="upload-icon">🖼</div>
+        <p>คลิกเพื่อเลือกรูปภาพ<br><small style="color:var(--text-soft)">หรือลากรูปมาวางที่นี่</small></p>
+        <input type="file" id="mem-file" accept="image/*" style="display:none" onchange="handleImages(event)"/>
+      </div>
+      <div id="mem-preview" style="margin-top:10px;display:none">
+        <img id="mem-preview-img" style="width:100%;border-radius:var(--radius-sm);max-height:150px;object-fit:cover"/>
+      </div>
+      <div class="form-group" style="margin-top:12px"><label class="form-label">คำบรรยาย</label><input class="form-input" id="mem-caption" placeholder="วันนี้ฉัน..."/></div>
+      <div class="form-group"><label class="form-label">วันที่</label><input class="form-input" id="mem-date" type="date"/></div>
+      <button class="btn btn-primary" style="width:100%" onclick="addMemory()">+ บันทึกความทรงจำ</button>
+    </div>
+    <div class="card">
+      <div class="section-title">สถิติ</div>
+      <div style="text-align:center;padding:16px">
+        <div style="font-size:44px;font-family:'Noto Serif Thai',serif;color:var(--accent)" id="mem-count">0</div>
+        <div style="color:var(--text-soft);font-size:13px">ความทรงจำที่บันทึกไว้</div>
+      </div>
+      <canvas id="memChart" style="max-height:130px!important"></canvas>
+    </div>
+  </div>
+  <div class="memories-grid" id="memories-grid">
+    <div class="empty-state" style="grid-column:1/-1;padding:50px"><div class="empty-icon">🌸</div><p>ยังไม่มีความทรงจำ<br>เริ่มบันทึกวันนี้เลย!</p></div>
+  </div>
+</div>
+
+</main>
+
+<!-- Image Modal -->
+<div class="modal-overlay" id="img-modal" onclick="closeImgModal(event)">
+  <div style="max-width:80vw;max-height:88vh;background:var(--surface);border-radius:var(--radius);overflow:hidden">
+    <img id="modal-img" style="max-width:80vw;max-height:74vh;object-fit:contain;display:block"/>
+    <div style="padding:14px">
+      <div id="modal-caption" style="font-size:14px;font-weight:500"></div>
+      <div id="modal-date" style="font-size:11.5px;color:var(--text-soft);margin-top:3px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let transactions = JSON.parse(localStorage.getItem('life_tx') || '[]');
+let events       = JSON.parse(localStorage.getItem('life_events') || '[]');
+let todos        = JSON.parse(localStorage.getItem('life_todos') || '[]');
+let exercises    = JSON.parse(localStorage.getItem('life_exercises') || '[]');
+let foods        = JSON.parse(localStorage.getItem('life_foods') || '[]');
+let memories     = JSON.parse(localStorage.getItem('life_memories') || '[]');
+
+let currentMonth = new Date().getMonth();
+let currentYear  = new Date().getFullYear();
+let financePeriod = 'day';
+let exPeriod = 'day';
+let foodFilter = 'all';
+let todoFilter = 'all';
+let memFile = null;
+let foodFile = null;
+
+let barChart, pieChart, memChart, exBarChart, exPieChart;
+
+// ===== NAVIGATION =====
+function showPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  el.classList.add('active');
+  if (page === 'finance')  renderFinance();
+  if (page === 'calendar') renderCalendar();
+  if (page === 'todo')     renderTodos();
+  if (page === 'exercise') renderExercise();
+  if (page === 'food')     renderFood();
+  if (page === 'memories') renderMemories();
+}
+
+// ===== UTILS =====
+const todayStr = () => new Date().toISOString().split('T')[0];
+function filterByPeriod(arr, period, dateKey='date') {
+  const now = new Date();
+  return arr.filter(item => {
+    const d = new Date(item[dateKey]);
+    if (period === 'day')   return d.toDateString() === now.toDateString();
+    if (period === 'week')  { const s = new Date(now); s.setDate(now.getDate()-now.getDay()); return d >= s; }
+    if (period === 'month') return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+    if (period === 'year')  return d.getFullYear()===now.getFullYear();
+    return true;
+  });
+}
+function calcDuration(start, end) {
+  if (!start || !end) return 0;
+  const [sh,sm] = start.split(':').map(Number);
+  const [eh,em] = end.split(':').map(Number);
+  return Math.max(0,(eh*60+em)-(sh*60+sm));
+}
+const monthLabels = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dayLabels   = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+
+// ===== FINANCE =====
+const catColors = {'เงินเดือน':'#7BAE87','รายได้อื่น':'#9FC5A4','อาหาร':'#D97B6C','เดินทาง':'#7B9BB5','ช้อปปิ้ง':'#C4956A','สุขภาพ':'#A08BB5','ความบันเทิง':'#E8A87C','อื่นๆ':'#A0A0A0'};
+const catEmoji  = {'เงินเดือน':'💼','รายได้อื่น':'💡','อาหาร':'🍜','เดินทาง':'🚗','ช้อปปิ้ง':'🛍','สุขภาพ':'💊','ความบันเทิง':'🎮','อื่นๆ':'📦'};
+
+function setFinancePeriod(period, el) {
+  financePeriod = period;
+  document.querySelectorAll('#page-finance .period-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderFinance();
+}
+function addTransaction() {
+  const name   = document.getElementById('tx-name').value.trim();
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  const type   = document.getElementById('tx-type').value;
+  const cat    = document.getElementById('tx-cat').value;
+  const date   = document.getElementById('tx-date').value || todayStr();
+  if (!name || !amount) return alert('กรุณากรอกชื่อรายการและจำนวนเงิน');
+  transactions.unshift({id:Date.now(),name,amount,type,cat,date});
+  localStorage.setItem('life_tx', JSON.stringify(transactions));
+  document.getElementById('tx-name').value = '';
+  document.getElementById('tx-amount').value = '';
+  renderFinance();
+}
+function deleteTx(id) {
+  transactions = transactions.filter(t => t.id !== id);
+  localStorage.setItem('life_tx', JSON.stringify(transactions));
+  renderFinance();
+}
+function renderFinance() {
+  const filtered = filterByPeriod(transactions, financePeriod);
+  const income  = filtered.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const expense = filtered.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  document.getElementById('stat-income').textContent  = '฿'+income.toLocaleString();
+  document.getElementById('stat-expense').textContent = '฿'+expense.toLocaleString();
+  const bal = income - expense;
+  const balEl = document.getElementById('stat-balance');
+  balEl.textContent = (bal>=0?'฿':'-฿')+Math.abs(bal).toLocaleString();
+  balEl.style.color = bal>=0?'var(--green)':'var(--red)';
+
+  let barLabels, incomeData, expData;
+  const now = new Date();
+  if (financePeriod==='day') {
+    barLabels=['วันนี้']; incomeData=[income]; expData=[expense];
+  } else if (financePeriod==='week') {
+    barLabels=dayLabels; incomeData=Array(7).fill(0); expData=Array(7).fill(0);
+    filtered.forEach(t=>{const d=new Date(t.date).getDay(); t.type==='income'?incomeData[d]+=t.amount:expData[d]+=t.amount;});
+  } else if (financePeriod==='month') {
+    const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+    barLabels=Array.from({length:dim},(_,i)=>String(i+1)); incomeData=Array(dim).fill(0); expData=Array(dim).fill(0);
+    filtered.forEach(t=>{const d=new Date(t.date).getDate()-1; t.type==='income'?incomeData[d]+=t.amount:expData[d]+=t.amount;});
+  } else {
+    barLabels=monthLabels; incomeData=Array(12).fill(0); expData=Array(12).fill(0);
+    filtered.forEach(t=>{const m=new Date(t.date).getMonth(); t.type==='income'?incomeData[m]+=t.amount:expData[m]+=t.amount;});
+  }
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('barChart'),{
+    type:'bar', data:{labels:barLabels,datasets:[
+      {label:'รายรับ',data:incomeData,backgroundColor:'#7BAE8780',borderColor:'#7BAE87',borderWidth:1.5,borderRadius:6},
+      {label:'รายจ่าย',data:expData,backgroundColor:'#D97B6C80',borderColor:'#D97B6C',borderWidth:1.5,borderRadius:6}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}}}
+  });
+  const catExp={};
+  filtered.filter(t=>t.type==='expense').forEach(t=>{catExp[t.cat]=(catExp[t.cat]||0)+t.amount;});
+  const pL=Object.keys(catExp), pD=Object.values(catExp);
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(document.getElementById('pieChart'),{
+    type:'doughnut', data:{labels:pL.length?pL:['ไม่มีข้อมูล'],datasets:[{data:pD.length?pD:[1],backgroundColor:pL.length?pL.map(l=>catColors[l]||'#ccc'):['#eee'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}},cutout:'60%'}
+  });
+  const list=document.getElementById('tx-list');
+  if (!filtered.length) { list.innerHTML='<div class="empty-state"><div class="empty-icon">💸</div><p>ไม่มีรายการในช่วงนี้</p></div>'; return; }
+  list.innerHTML = filtered.slice(0,10).map(t=>`
+    <li class="transaction-item">
+      <div class="tx-icon ${t.type}">${catEmoji[t.cat]||'📦'}</div>
+      <div class="tx-info"><div class="tx-name">${t.name}</div><div class="tx-cat">${t.cat}</div></div>
+      <div style="text-align:right">
+        <div class="tx-amount ${t.type}">${t.type==='income'?'+':'-'}฿${t.amount.toLocaleString()}</div>
+        <div style="font-size:11px;color:var(--text-soft)">${t.date}</div>
+      </div>
+      <button class="tx-del" onclick="deleteTx(${t.id})">×</button>
+    </li>`).join('');
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  const thMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  document.getElementById('cal-month-label').textContent=`${thMonths[currentMonth]} ${currentYear+543}`;
+  document.getElementById('cal-headers').innerHTML=dayLabels.map(d=>`<div class="cal-header">${d}</div>`).join('');
+  const grid=document.getElementById('cal-grid');
+  const firstDay=new Date(currentYear,currentMonth,1).getDay();
+  const daysInMonth=new Date(currentYear,currentMonth+1,0).getDate();
+  const daysInPrev=new Date(currentYear,currentMonth,0).getDate();
+  const today=new Date();
+  let html='';
+  for(let i=0;i<firstDay;i++){html+=`<div class="cal-day other-month"><div class="cal-day-num">${daysInPrev-firstDay+i+1}</div></div>`;}
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=today.getDate()===d&&today.getMonth()===currentMonth&&today.getFullYear()===currentYear;
+    const evs=events.filter(e=>e.date===ds);
+    html+=`<div class="cal-day ${isToday?'today':''}" onclick="selectDay('${ds}')">
+      <div class="cal-day-num">${d}</div>
+      ${evs.map(e=>`<div class="cal-event ${e.color||''}">${e.timeStart?e.timeStart.slice(0,5)+' ':''}${e.title}</div>`).join('')}
+    </div>`;
+  }
+  const rem=42-firstDay-daysInMonth;
+  for(let d=1;d<=rem;d++){html+=`<div class="cal-day other-month"><div class="cal-day-num">${d}</div></div>`;}
+  grid.innerHTML=html;
+  renderTodayEvents();
+}
+function selectDay(ds){document.getElementById('ev-date').value=ds;}
+function changeMonth(dir){currentMonth+=dir;if(currentMonth>11){currentMonth=0;currentYear++;}if(currentMonth<0){currentMonth=11;currentYear--;}renderCalendar();}
+function addEvent(){
+  const title=document.getElementById('ev-title').value.trim();
+  const date=document.getElementById('ev-date').value;
+  const timeStart=document.getElementById('ev-time-start').value;
+  const timeEnd=document.getElementById('ev-time-end').value;
+  const color=document.getElementById('ev-color').value;
+  if(!title||!date)return alert('กรุณากรอกชื่อภารกิจและวันที่');
+  events.push({id:Date.now(),title,date,timeStart,timeEnd,color});
+  localStorage.setItem('life_events',JSON.stringify(events));
+  document.getElementById('ev-title').value='';
+  renderCalendar();
+}
+function renderTodayEvents(){
+  const ts=todayStr();
+  const evs=events.filter(e=>e.date===ts).sort((a,b)=>a.timeStart>b.timeStart?1:-1);
+  const el=document.getElementById('today-events');
+  if(!evs.length){el.innerHTML='<div class="empty-state" style="padding:18px"><div class="empty-icon">🌸</div><p>ไม่มีภารกิจวันนี้</p></div>';return;}
+  el.innerHTML=evs.map(e=>`
+    <div class="todo-item" style="margin-bottom:7px">
+      <div style="flex:1">
+        <div class="todo-title">${e.title}</div>
+        ${e.timeStart?`<div class="todo-meta">⏰ ${e.timeStart}${e.timeEnd?' – '+e.timeEnd:''}</div>`:''}
+      </div>
+      <button class="tx-del" onclick="deleteEvent(${e.id})">×</button>
+    </div>`).join('');
+}
+function deleteEvent(id){events=events.filter(e=>e.id!==id);localStorage.setItem('life_events',JSON.stringify(events));renderCalendar();}
+
+// ===== TODO =====
+function addTodo(){
+  const title=document.getElementById('todo-title').value.trim();
+  const note=document.getElementById('todo-note').value.trim();
+  const priority=document.getElementById('todo-priority').value;
+  const deadline=document.getElementById('todo-deadline').value;
+  if(!title)return alert('กรุณากรอกชื่อภารกิจ');
+  todos.push({id:Date.now(),title,note,priority,deadline,done:false,created:new Date().toISOString()});
+  localStorage.setItem('life_todos',JSON.stringify(todos));
+  document.getElementById('todo-title').value='';
+  document.getElementById('todo-note').value='';
+  renderTodos();
+}
+function toggleTodo(id){const t=todos.find(t=>t.id===id);if(t){t.done=!t.done;localStorage.setItem('life_todos',JSON.stringify(todos));renderTodos();}}
+function deleteTodo(id){todos=todos.filter(t=>t.id!==id);localStorage.setItem('life_todos',JSON.stringify(todos));renderTodos();}
+function filterTodos(f,el){todoFilter=f;document.querySelectorAll('#page-todo .period-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderTodos();}
+function getDeadlineBadge(dl){
+  if(!dl)return'';
+  const diff=Math.ceil((new Date(dl)-new Date())/86400000);
+  if(diff<0)return`<span class="deadline-badge urgent">เกินกำหนด</span>`;
+  if(diff===0)return`<span class="deadline-badge urgent">วันนี้!</span>`;
+  if(diff<=3)return`<span class="deadline-badge soon">อีก ${diff} วัน</span>`;
+  return`<span class="deadline-badge ok">อีก ${diff} วัน</span>`;
+}
+function renderTodos(){
+  let f=[...todos];
+  if(todoFilter==='pending')f=f.filter(t=>!t.done);
+  if(todoFilter==='done')f=f.filter(t=>t.done);
+  f.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;if(!a.deadline)return 1;if(!b.deadline)return-1;return new Date(a.deadline)-new Date(b.deadline);});
+  const list=document.getElementById('todo-list');
+  if(!f.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">🌿</div><p>ไม่มีภารกิจ</p></div>';return;}
+  const pi={high:'🔴',medium:'🟡',low:'🟢'};
+  list.innerHTML=f.map(t=>`
+    <div class="todo-item ${t.done?'done':''}">
+      <div class="todo-check ${t.done?'checked':''}" onclick="toggleTodo(${t.id})">${t.done?'✓':''}</div>
+      <div class="todo-info">
+        <div class="todo-title">${pi[t.priority]} ${t.title}</div>
+        ${t.note?`<div class="todo-meta">${t.note}</div>`:''}
+        ${t.deadline?`<div class="todo-meta" style="margin-top:3px">📅 ${t.deadline} ${getDeadlineBadge(t.deadline)}</div>`:''}
+      </div>
+      <button class="tx-del" onclick="deleteTodo(${t.id})">×</button>
+    </div>`).join('');
+}
+
+// ===== EXERCISE =====
+const exColors = {
+  'วิ่ง':'#E8954A','เดิน':'#A08BB5','ว่ายน้ำ':'#7B9BB5','ปั่นจักรยาน':'#7BAE87',
+  'ยิม/เวทเทรนนิ่ง':'#D97B6C','โยคะ':'#C4956A','เต้น':'#E86F9A','ครอสฟิต':'#E84A4A',
+  'แบดมินตัน':'#4AB8E8','เทนนิส':'#E8D44A','พิกเคิลบอล':'#4AE8B8','สควอช':'#8A4AE8',
+  'ฟุตบอล':'#4AE84A','บาสเกตบอล':'#E87A4A','วอลเลย์บอล':'#4A7AE8','ฟุตซอล':'#6EE84A',
+  'มวย/มวยไทย':'#E84A7A','ยูโด/ยิวยิตสู':'#7A4AE8',
+  'กอล์ฟ':'#4AE8D4','สเก็ตบอร์ด':'#E8A84A','ไต่เขา':'#8A6A4A','อื่นๆ':'#8A7F75'
+};
+const exEmoji = {
+  'วิ่ง':'🏃','เดิน':'🚶','ว่ายน้ำ':'🏊','ปั่นจักรยาน':'🚴',
+  'ยิม/เวทเทรนนิ่ง':'🏋️','โยคะ':'🧘','เต้น':'💃','ครอสฟิต':'🔥',
+  'แบดมินตัน':'🏸','เทนนิส':'🎾','พิกเคิลบอล':'🏓','สควอช':'🟡',
+  'ฟุตบอล':'⚽','บาสเกตบอล':'🏀','วอลเลย์บอล':'🏐','ฟุตซอล':'🥅',
+  'มวย/มวยไทย':'🥊','ยูโด/ยิวยิตสู':'🥋',
+  'กอล์ฟ':'⛳','สเก็ตบอร์ด':'🛹','ไต่เขา':'🧗','อื่นๆ':'✨'
+};
+
+function setExPeriod(period,el){exPeriod=period;document.querySelectorAll('#page-exercise .period-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderExercise();}
+function addExercise(){
+  const type=document.getElementById('ex-type').value;
+  const name=document.getElementById('ex-name').value.trim()||type;
+  const timeStart=document.getElementById('ex-time-start').value;
+  const timeEnd=document.getElementById('ex-time-end').value;
+  const cal=parseFloat(document.getElementById('ex-cal').value)||0;
+  const date=document.getElementById('ex-date').value||todayStr();
+  const note=document.getElementById('ex-note').value.trim();
+  const duration=calcDuration(timeStart,timeEnd);
+  if(!name)return alert('กรุณากรอกกิจกรรม');
+  exercises.unshift({id:Date.now(),type,name,timeStart,timeEnd,duration,cal,date,note});
+  localStorage.setItem('life_exercises',JSON.stringify(exercises));
+  document.getElementById('ex-name').value='';
+  document.getElementById('ex-cal').value='';
+  document.getElementById('ex-time-start').value='';
+  document.getElementById('ex-time-end').value='';
+  document.getElementById('ex-note').value='';
+  renderExercise();
+}
+function deleteExercise(id){exercises=exercises.filter(e=>e.id!==id);localStorage.setItem('life_exercises',JSON.stringify(exercises));renderExercise();}
+function renderExercise(){
+  const filtered=filterByPeriod(exercises,exPeriod);
+  const totalCal=filtered.reduce((a,e)=>a+e.cal,0);
+  const totalMin=filtered.reduce((a,e)=>a+e.duration,0);
+  document.getElementById('ex-stat-cal').textContent=totalCal.toLocaleString()+' kcal';
+  document.getElementById('ex-stat-time').textContent=totalMin+' นาที';
+  document.getElementById('ex-stat-count').textContent=filtered.length+' ครั้ง';
+
+  let barLabels,calData,minData;
+  if(exPeriod==='day'){barLabels=['วันนี้'];calData=[totalCal];minData=[totalMin];}
+  else if(exPeriod==='week'){
+    barLabels=dayLabels;calData=Array(7).fill(0);minData=Array(7).fill(0);
+    filtered.forEach(e=>{const d=new Date(e.date).getDay();calData[d]+=e.cal;minData[d]+=e.duration;});
+  } else if(exPeriod==='month'){
+    const dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+    barLabels=Array.from({length:dim},(_,i)=>String(i+1));calData=Array(dim).fill(0);minData=Array(dim).fill(0);
+    filtered.forEach(e=>{const d=new Date(e.date).getDate()-1;calData[d]+=e.cal;minData[d]+=e.duration;});
+  } else {
+    barLabels=monthLabels;calData=Array(12).fill(0);minData=Array(12).fill(0);
+    filtered.forEach(e=>{const m=new Date(e.date).getMonth();calData[m]+=e.cal;minData[m]+=e.duration;});
+  }
+  if(exBarChart)exBarChart.destroy();
+  exBarChart=new Chart(document.getElementById('exBarChart'),{
+    type:'bar',
+    data:{labels:barLabels,datasets:[
+      {label:'แคลอรี่ (kcal)',data:calData,backgroundColor:'#E8954A90',borderColor:'#E8954A',borderWidth:1.5,borderRadius:5,yAxisID:'y'},
+      {label:'เวลา (นาที)',data:minData,backgroundColor:'#7B9BB590',borderColor:'#7B9BB5',borderWidth:1.5,borderRadius:5,yAxisID:'y1'}
+    ]},
+    options:{
+      responsive:true,
+      plugins:{legend:{position:'bottom'}},
+      scales:{
+        y:{beginAtZero:true,position:'left',title:{display:true,text:'kcal',font:{size:10}}},
+        y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'นาที',font:{size:10}}}
+      }
+    }
+  });
+  const typeMap={};
+  filtered.forEach(e=>{typeMap[e.type]=(typeMap[e.type]||0)+e.cal;});
+  const pL=Object.keys(typeMap),pD=Object.values(typeMap);
+  if(exPieChart)exPieChart.destroy();
+  exPieChart=new Chart(document.getElementById('exPieChart'),{
+    type:'doughnut',data:{labels:pL.length?pL:['ไม่มีข้อมูล'],datasets:[{data:pD.length?pD:[1],backgroundColor:pL.length?pL.map(l=>exColors[l]||'#ccc'):['#eee'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}},cutout:'60%'}
+  });
+  const list=document.getElementById('ex-list');
+  if(!filtered.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">💪</div><p>ไม่มีบันทึกในช่วงนี้</p></div>';return;}
+  list.innerHTML=filtered.slice(0,8).map(e=>`
+    <div class="ex-item">
+      <div class="ex-icon">${exEmoji[e.type]||'🏃'}</div>
+      <div class="ex-info">
+        <div class="ex-name">${e.name}</div>
+        <div class="ex-meta">${e.date}${e.timeStart?' · '+e.timeStart+(e.timeEnd?' – '+e.timeEnd:''):''}${e.duration?' · '+e.duration+' นาที':''}</div>
+        ${e.note?`<div class="ex-meta">${e.note}</div>`:''}
+      </div>
+      <div style="text-align:right"><div class="ex-cal">${e.cal} kcal</div></div>
+      <button class="tx-del" onclick="deleteExercise(${e.id})">×</button>
+    </div>`).join('');
+}
+
+// ===== FOOD =====
+const mealLabel = {breakfast:'มื้อเช้า',lunch:'มื้อกลางวัน',dinner:'มื้อเย็น',snack:'ขนม',drink:'เครื่องดื่ม'};
+const mealEmoji = {breakfast:'🌅',lunch:'☀️',dinner:'🌙',snack:'🍪',drink:'🧋'};
+const mealColors = {breakfast:'#FFF8E1',lunch:' #E8F2EA',dinner:'#E8EFF5',snack:'#EDE8F5',drink:'#E3F2FD'};
+
+function handleFoodImg(event){
+  const file=event.target.files[0]; if(!file)return; foodFile=file;
+  const r=new FileReader();
+  r.onload=e=>{document.getElementById('food-preview').style.display='block';document.getElementById('food-preview-img').src=e.target.result;};
+  r.readAsDataURL(file);
+}
+function setFoodFilter(filter,el){foodFilter=filter;document.querySelectorAll('#page-food .period-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderFood();}
+function addFood(){
+  const meal=document.getElementById('food-meal').value;
+  const name=document.getElementById('food-name').value.trim();
+  const note=document.getElementById('food-note').value.trim();
+  const date=document.getElementById('food-date').value||todayStr();
+  if(!name)return alert('กรุณากรอกชื่อเมนู');
+  const save=(img)=>{
+    foods.unshift({id:Date.now(),meal,name,note,date,img});
+    localStorage.setItem('life_foods',JSON.stringify(foods));
+    foodFile=null;
+    document.getElementById('food-name').value='';
+    document.getElementById('food-note').value='';
+    document.getElementById('food-preview').style.display='none';
+    document.getElementById('food-file').value='';
+    renderFood();
+  };
+  if(foodFile){const r=new FileReader();r.onload=e=>save(e.target.result);r.readAsDataURL(foodFile);}
+  else save(null);
+}
+function deleteFood(id){foods=foods.filter(f=>f.id!==id);localStorage.setItem('life_foods',JSON.stringify(foods));renderFood();}
+function openFoodModal(f){
+  document.getElementById('modal-img').src=f.img||'';
+  document.getElementById('modal-caption').textContent=`${mealEmoji[f.meal]} ${f.name}${f.note?' · '+f.note:''}`;
+  document.getElementById('modal-date').textContent=f.date;
+  if(f.img)document.getElementById('img-modal').classList.add('open');
+}
+function renderFood(){
+  const todayCount=filterByPeriod(foods,'day').length;
+  document.getElementById('food-stat-today').textContent=todayCount+' มื้อ';
+  document.getElementById('food-stat-count').textContent=foods.length+' มื้อ';
+  document.getElementById('food-stat-last').textContent=foods.length?foods[0].name:'-';
+
+  let filtered=foodFilter==='all'?[...foods]:foods.filter(f=>f.meal===foodFilter);
+  const gallery=document.getElementById('food-gallery');
+  if(!filtered.length){
+    gallery.innerHTML='<div class="empty-state" style="grid-column:1/-1;padding:40px"><div class="empty-icon">🍽</div><p>ไม่มีรายการในหมวดนี้</p></div>';
+    return;
+  }
+  gallery.innerHTML=filtered.map(f=>`
+    <div class="food-gallery-card" onclick='openFoodModal(${JSON.stringify(f).replace(/'/g,"&#39;")})'>
+      <div class="food-gallery-img">
+        ${f.img?`<img src="${f.img}" alt="${f.name}"/>`:(mealEmoji[f.meal]||'🍽')}
+      </div>
+      <div class="food-gallery-info">
+        <div class="food-gallery-name">${f.name}</div>
+        <div class="food-gallery-meta"><span class="meal-badge ${f.meal}">${mealEmoji[f.meal]} ${mealLabel[f.meal]}</span></div>
+        <div class="food-gallery-meta" style="margin-top:3px">${f.date}${f.note?' · '+f.note:''}</div>
+      </div>
+      <div style="padding:0 9px 9px;text-align:right">
+        <button class="btn btn-danger" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();deleteFood(${f.id})">ลบ</button>
+      </div>
+    </div>`).join('');
+}
+
+// ===== MEMORIES =====
+function handleImages(event){
+  const file=event.target.files[0];if(!file)return;memFile=file;
+  const r=new FileReader();r.onload=e=>{document.getElementById('mem-preview').style.display='block';document.getElementById('mem-preview-img').src=e.target.result;};r.readAsDataURL(file);
+}
+function addMemory(){
+  if(!memFile)return alert('กรุณาเลือกรูปภาพ');
+  const caption=document.getElementById('mem-caption').value.trim()||'ความทรงจำ';
+  const date=document.getElementById('mem-date').value||todayStr();
+  const r=new FileReader();
+  r.onload=e=>{
+    memories.unshift({id:Date.now(),src:e.target.result,caption,date});
+    localStorage.setItem('life_memories',JSON.stringify(memories));
+    memFile=null;
+    document.getElementById('mem-preview').style.display='none';
+    document.getElementById('mem-caption').value='';
+    document.getElementById('mem-file').value='';
+    renderMemories();
+  };r.readAsDataURL(memFile);
+}
+function deleteMemory(id){memories=memories.filter(m=>m.id!==id);localStorage.setItem('life_memories',JSON.stringify(memories));renderMemories();}
+function openImgModal(m){document.getElementById('modal-img').src=m.src;document.getElementById('modal-caption').textContent=m.caption;document.getElementById('modal-date').textContent=m.date;document.getElementById('img-modal').classList.add('open');}
+function closeImgModal(e){if(e.target===e.currentTarget)document.getElementById('img-modal').classList.remove('open');}
+function renderMemories(){
+  document.getElementById('mem-count').textContent=memories.length;
+  const mc=Array(12).fill(0);memories.forEach(m=>{mc[new Date(m.date).getMonth()]++;});
+  if(memChart)memChart.destroy();
+  memChart=new Chart(document.getElementById('memChart'),{
+    type:'bar',data:{labels:monthLabels,datasets:[{data:mc,backgroundColor:'#C4956A80',borderColor:'#C4956A',borderWidth:1.5,borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+  const grid=document.getElementById('memories-grid');
+  if(!memories.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1;padding:50px"><div class="empty-icon">🌸</div><p>ยังไม่มีความทรงจำ</p></div>';return;}
+  grid.innerHTML=memories.map(m=>`
+    <div class="memory-card">
+      <div class="memory-img" onclick='openImgModal(${JSON.stringify(m).replace(/'/g,"&#39;")})'>
+        <img src="${m.src}" alt="${m.caption}"/>
+      </div>
+      <div class="memory-info"><div class="memory-date">📅 ${m.date}</div><div class="memory-caption">${m.caption}</div></div>
+      <div style="padding:0 10px 10px;text-align:right">
+        <button class="btn btn-danger" style="padding:3px 9px;font-size:11.5px" onclick="deleteMemory(${m.id})">ลบ</button>
+      </div>
+    </div>`).join('');
+}
+
+// ===== INIT =====
+const td=todayStr();
+['tx-date','ev-date','ex-date','food-date','mem-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=td;});
+renderFinance();
+
+// Drag & drop memories
+const uz=document.getElementById('mem-upload-zone');
+if(uz){
+  uz.addEventListener('dragover',e=>{e.preventDefault();uz.style.background='var(--accent-light)';});
+  uz.addEventListener('dragleave',()=>{uz.style.background='';});
+  uz.addEventListener('drop',e=>{
+    e.preventDefault();uz.style.background='';
+    const file=e.dataTransfer.files[0];
+    if(file&&file.type.startsWith('image/')){
+      memFile=file;const r=new FileReader();
+      r.onload=ev=>{document.getElementById('mem-preview').style.display='block';document.getElementById('mem-preview-img').src=ev.target.result;};
+      r.readAsDataURL(file);
+    }
+  });
+}
+</script>
+</body>
+</html>
